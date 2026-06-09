@@ -1,0 +1,104 @@
+/*-- scss:defaults --*/
+
+/* User-level overrides. Uncomment and modify to customize. */
+
+/* $primary-color: #23373b; */
+/* $secondary-color: #EB811B; */
+/* $body-bg: #ffffff; */
+/* $link-color: #0C8894; */
+
+
+/*-- scss:rules --*/
+
+/* Theorem-environment spacing fix:
+   .theorem-title is absolutely positioned at top: -0.8em on the border.
+   Push the body content down so it does not visually collide with the title. */
+.reveal .theorem,
+.reveal .lemma,
+.reveal .proposition,
+.reveal .corollary,
+.reveal .definition,
+.reveal .remark,
+.reveal .example,
+.reveal .proof,
+.reveal .assumption {
+  padding-top: 58px !important;
+  margin-top: 44px !important;
+}
+
+/* Extra breathing room for the first child inside the box */
+.reveal .theorem > *:first-child,
+.reveal .lemma > *:first-child,
+.reveal .proposition > *:first-child,
+.reveal .corollary > *:first-child,
+.reveal .definition > *:first-child,
+.reveal .remark > *:first-child,
+.reveal .example > *:first-child,
+.reveal .proof > *:first-child,
+.reveal .assumption > *:first-child {
+  margin-top: 0.6em !important;
+}
+
+/* First displayed equation in a box gets additional top margin */
+.reveal .theorem .math.display:first-of-type,
+.reveal .lemma .math.display:first-of-type,
+.reveal .proposition .math.display:first-of-type,
+.reveal .corollary .math.display:first-of-type,
+.reveal .definition .math.display:first-of-type,
+.reveal .assumption .math.display:first-of-type {
+  margin-top: 0.8em !important;
+}
+
+/* --- Assumption block: orange accent (defined here since the base
+   extension does not ship an .assumption variant) --- */
+.reveal .assumption {
+  position: relative;
+  border: 1px solid rgba(235, 129, 27, 0.45);
+  border-radius: 6px;
+  padding: 58px 28px 18px 28px;
+  margin: 44px 0 22px 0;
+  background-color: transparent;
+  font-size: 0.95em;
+  line-height: 1.4;
+
+  .theorem-title {
+    position: absolute;
+    top: -0.8em;
+    left: 20px;
+    background-color: #ffffff;
+    color: #EB811B;
+    font-family: "Fira Sans", Helvetica, sans-serif;
+    font-size: 0.9em;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+
+    em, i {
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      text-transform: none;
+      font-style: italic;
+      color: #F2A868;
+      margin-left: 3px;
+    }
+  }
+
+  > p, > ol, > ul, > div.math {
+    margin-top: 0.35em;
+    margin-bottom: 0.55em;
+  }
+
+  > *:first-child + * { margin-top: 0; }
+  > *:last-child { margin-bottom: 0; }
+
+  ol li::marker {
+    color: #EB811B;
+    font-weight: 600;
+  }
+}
+
+/* --- Definition/purple accent text --- */
+.reveal .purple { color: #7B2D8E; }

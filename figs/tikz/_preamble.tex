@@ -1,0 +1,56 @@
+% Shared TikZ preamble for slide algorithm figures.
+% Compiled with xelatex (for Helvetica system font) or pdflatex (falls back to
+% the helvet package). Standalone class, transparent background.
+\documentclass[border=4pt, tikz]{standalone}
+
+\usepackage[T1]{fontenc}
+\usepackage{ifxetex}
+\ifxetex
+  \usepackage{fontspec}
+  \setmainfont{Helvetica Neue}
+  \setsansfont{Helvetica Neue}
+\else
+  \usepackage{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+\fi
+
+\usepackage{xcolor}
+\usepackage{amsmath, amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning, calc, arrows.meta, fit, decorations.pathreplacing,
+                shapes.misc, shapes.geometric, backgrounds}
+
+% --- palette (matches slides.qmd accents) ---
+\definecolor{Teal}     {HTML}{0C8894}
+\definecolor{TealLt}   {HTML}{D4EBED}
+\definecolor{TealDk}   {HTML}{0A6E78}
+\definecolor{Orange}   {HTML}{EB811B}
+\definecolor{OrangeLt} {HTML}{FAE4CF}
+\definecolor{OrangeDk} {HTML}{A75C0C}
+\definecolor{Purple}   {HTML}{7B2D8E}
+\definecolor{PurpleLt} {HTML}{EADCF0}
+\definecolor{PurpleDk} {HTML}{5E2370}
+\definecolor{GreyF}    {HTML}{E4E4E4}
+\definecolor{GreyB}    {HTML}{A0A0A0}
+\definecolor{GreyMid}  {HTML}{C8C8C8}
+\definecolor{GreyTxt}  {HTML}{666666}
+\definecolor{Ink}      {HTML}{2B2B2B}
+\definecolor{ArrowG}   {HTML}{5A5A5A}
+\definecolor{Alert}    {HTML}{D04A2A}
+
+% --- common styles ---
+\tikzset{
+  > = {Stealth[length=2.5mm, width=2mm]},
+  arr/.style    = {-{Stealth[length=2.2mm, width=1.8mm]}, ArrowG, line width=0.6pt, line cap=round},
+  arrp/.style   = {-{Stealth[length=2.2mm, width=1.8mm]}, Purple, line width=0.7pt, line cap=round},
+  cell/.style   = {draw=GreyMid, line width=0.35pt, rounded corners=0.4pt},
+  evalT/.style  = {fill=Teal, draw=TealDk, line width=0.5pt, rounded corners=0.4pt},
+  evalO/.style  = {fill=Orange, draw=OrangeDk, line width=0.5pt, rounded corners=0.4pt},
+  train/.style  = {fill=GreyF, draw=GreyMid, line width=0.35pt, rounded corners=0.4pt},
+  vbox/.style   = {draw, line width=0.6pt, rounded corners=2pt, inner sep=4pt, font=\small},
+  vtot/.style   = {vbox, fill=TealLt,   draw=Teal},
+  vres/.style   = {vbox, fill=OrangeLt, draw=Orange},
+  thbox/.style  = {vbox, fill=white, draw=Ink, line width=0.7pt},
+  nubox/.style  = {vbox, fill=PurpleLt, draw=Purple, font=\normalsize},
+  rowlab/.style = {GreyTxt, font=\scriptsize, anchor=east},
+}

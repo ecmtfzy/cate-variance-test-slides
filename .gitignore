@@ -1,0 +1,6 @@
+# macOS / editor cruft
+.DS_Store
+
+# Quarto build cache (the rendered slides.html / slides.pdf ARE committed on purpose)
+.quarto/
+/.luarc.json

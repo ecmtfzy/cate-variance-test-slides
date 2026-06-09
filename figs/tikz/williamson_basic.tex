@@ -1,0 +1,54 @@
+\input{_preamble}
+
+% Williamson (2023) basic sample-splitting.
+% Sample bar I_1 | I_2  ->  two V boxes  ->  theta_hat.
+% Slide markdown carries the introductory + pro/con text; the figure shows
+% only the algorithm structure.
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+
+  % ---------- coordinates (cm) ----------
+  \pgfmathsetmacro{\barL}{1.2}
+  \pgfmathsetmacro{\barR}{14.8}
+  \pgfmathsetmacro{\barBot}{5.4}
+  \pgfmathsetmacro{\barTop}{6.3}
+  \pgfmathsetmacro{\barMid}{0.5*(\barL+\barR)}
+  \pgfmathsetmacro{\barYmid}{0.5*(\barBot+\barTop)}
+  \pgfmathsetmacro{\cI}{0.5*(\barL+\barMid)}    % centre of I_1 half
+  \pgfmathsetmacro{\cII}{0.5*(\barMid+\barR)}   % centre of I_2 half
+  \pgfmathsetmacro{\Vy}{3.6}                    % y of V boxes (centre)
+
+  % ---------- top: full-sample bar (I_1 teal | I_2 orange) ----------
+  \fill[Teal]   (\barL,\barBot)   rectangle (\barMid,\barTop);
+  \fill[Orange] (\barMid,\barBot) rectangle (\barR,\barTop);
+  \draw[Ink, line width=0.5pt, line join=round]
+    (\barL,\barBot) rectangle (\barR,\barTop);
+  \draw[white, line width=1.2pt] (\barMid,\barBot) -- (\barMid,\barTop);
+
+  \node[white, font=\bfseries] at (\cI,  \barYmid) {$I_1$\;\;\small$(n/2)$};
+  \node[white, font=\bfseries] at (\cII, \barYmid) {$I_2$\;\;\small$(n/2)$};
+  \node[GreyTxt, font=\itshape\footnotesize, anchor=south]
+    at (\barMid, \barTop+0.10) {full sample, partitioned into two disjoint halves};
+
+  % ---------- V boxes ----------
+  \node[vtot, minimum width=3.4cm, minimum height=1.0cm] (Vtot) at (\cI,  \Vy)
+    {$\widehat V_{\mathrm{tot},1}$};
+  \node[vres, minimum width=3.4cm, minimum height=1.0cm] (Vres) at (\cII, \Vy)
+    {$\widehat V_{\mathrm{res},2}$};
+
+  % bar -> V arrows
+  \draw[arr, Teal,   line width=0.8pt] (\cI,  \barBot-0.04) -- (Vtot.north);
+  \draw[arr, Orange, line width=0.8pt] (\cII, \barBot-0.04) -- (Vres.north);
+
+  % ---------- theta box ----------
+  \pgfmathsetmacro{\Thy}{1.7}
+  \node[thbox, minimum width=7.6cm, minimum height=1.0cm, font=\large] (Th)
+    at (\barMid, \Thy)
+    {$\widehat\theta \;=\; \widehat V_{\mathrm{tot},1} \,-\, \widehat V_{\mathrm{res},2}$};
+
+  \draw[arr, line width=0.8pt] (Vtot.south) -- (Vtot.south |- Th.north);
+  \draw[arr, line width=0.8pt] (Vres.south) -- (Vres.south |- Th.north);
+
+\end{tikzpicture}
+\end{document}

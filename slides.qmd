@@ -1,0 +1,601 @@
+---
+title: "A Variance-Based Test for Heterogeneous Treatment Effects"
+format:
+  metropolis-beamer-revealjs:
+    slide-number: "c/t"
+    incremental: false
+    width: 1280
+    height: 720
+    margin: 0.05
+    transition: none
+    auto-stretch: false
+    html-math-method: mathjax
+    include-in-header:
+      - text: |
+          <script>
+          window.MathJax = {
+            loader: {load: ['[tex]/mathtools']},
+            tex: {
+              packages: {'[+]': ['mathtools']},
+              inlineMath: [['$', '$'], ['\\(', '\\)']],
+              displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+          };
+          </script>
+          <style>
+          /* ===== Theorem/Lemma/Proposition/Corollary/Definition/Remark/Example/Proof/Assumption ===== */
+          .reveal .theorem,
+          .reveal .lemma,
+          .reveal .proposition,
+          .reveal .corollary,
+          .reveal .definition,
+          .reveal .remark,
+          .reveal .example,
+          .reveal .proof,
+          .reveal .assumption {
+            position: relative;
+            border: 1px solid rgba(12, 136, 148, 0.45);
+            border-radius: 6px;
+            /* padding-top dominates the gap. Title sits at top:-0.8em; its
+               bottom edge is ~0.37em (~6px) below the border. Use 28px of
+               padding-top to leave a clean ~22px breathing room without
+               the cavernous feel of larger values. */
+            padding: 28px 28px 18px 28px;
+            margin: 36px 0 22px 0;
+            background-color: transparent;
+            font-size: 0.95em;
+            line-height: 1.4;
+          }
+
+          .reveal .theorem > .theorem-title,
+          .reveal .lemma > .theorem-title,
+          .reveal .proposition > .theorem-title,
+          .reveal .corollary > .theorem-title,
+          .reveal .definition > .theorem-title,
+          .reveal .remark > .theorem-title,
+          .reveal .example > .theorem-title,
+          .reveal .proof > .theorem-title,
+          .reveal .assumption > .theorem-title {
+            position: absolute;
+            top: -0.8em;
+            left: 20px;
+            background-color: #ffffff;
+            color: #0C8894;
+            font-family: "Fira Sans", Helvetica, sans-serif;
+            font-size: 0.9em;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0 12px;
+            line-height: 1.3;
+            white-space: nowrap;
+          }
+
+          .reveal .theorem > .theorem-title em, .reveal .theorem > .theorem-title i,
+          .reveal .lemma > .theorem-title em, .reveal .lemma > .theorem-title i,
+          .reveal .proposition > .theorem-title em, .reveal .proposition > .theorem-title i,
+          .reveal .corollary > .theorem-title em, .reveal .corollary > .theorem-title i,
+          .reveal .definition > .theorem-title em, .reveal .definition > .theorem-title i,
+          .reveal .remark > .theorem-title em, .reveal .remark > .theorem-title i,
+          .reveal .example > .theorem-title em, .reveal .example > .theorem-title i,
+          .reveal .proof > .theorem-title em, .reveal .proof > .theorem-title i,
+          .reveal .assumption > .theorem-title em, .reveal .assumption > .theorem-title i {
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            text-transform: none;
+            font-style: italic;
+            margin-left: 3px;
+          }
+
+          /* Accent variants */
+          .reveal .definition { border-color: rgba(123, 45, 142, 0.45); }
+          .reveal .definition > .theorem-title { color: #7B2D8E; }
+          .reveal .definition > .theorem-title em,
+          .reveal .definition > .theorem-title i { color: #9A54B2; }
+
+          .reveal .assumption { border-color: rgba(235, 129, 27, 0.45); }
+          .reveal .assumption > .theorem-title { color: #EB811B; }
+          .reveal .assumption > .theorem-title em,
+          .reveal .assumption > .theorem-title i { color: #F2A868; }
+
+          /* The .theorem-title is an absolutely-positioned floating tab — it is
+             also the first-child in the DOM. The next sibling is the real first
+             line of body content. Any margin-top here stacks ON TOP of padding,
+             so we keep it small (padding-top already provides the primary gap). */
+          .reveal .theorem > .theorem-title + *,
+          .reveal .lemma > .theorem-title + *,
+          .reveal .proposition > .theorem-title + *,
+          .reveal .corollary > .theorem-title + *,
+          .reveal .definition > .theorem-title + *,
+          .reveal .remark > .theorem-title + *,
+          .reveal .example > .theorem-title + *,
+          .reveal .proof > .theorem-title + *,
+          .reveal .assumption > .theorem-title + * {
+            margin-top: 0 !important;
+          }
+
+          /* Subsequent displayed equations inside boxes keep breathing room */
+          .reveal .theorem .math.display,
+          .reveal .lemma .math.display,
+          .reveal .proposition .math.display,
+          .reveal .corollary .math.display,
+          .reveal .definition .math.display,
+          .reveal .assumption .math.display {
+            margin-top: 0.45em;
+            margin-bottom: 0.45em;
+          }
+
+          .reveal .theorem > ol,
+          .reveal .theorem > ul,
+          .reveal .lemma > ol,
+          .reveal .lemma > ul,
+          .reveal .proposition > ol,
+          .reveal .proposition > ul,
+          .reveal .definition > ol,
+          .reveal .definition > ul,
+          .reveal .assumption > ol,
+          .reveal .assumption > ul {
+            margin-top: 0.3em;
+            margin-bottom: 0.45em;
+          }
+
+          .reveal .theorem > *:last-child,
+          .reveal .lemma > *:last-child,
+          .reveal .proposition > *:last-child,
+          .reveal .corollary > *:last-child,
+          .reveal .definition > *:last-child,
+          .reveal .remark > *:last-child,
+          .reveal .example > *:last-child,
+          .reveal .proof > *:last-child,
+          .reveal .assumption > *:last-child {
+            margin-bottom: 0;
+          }
+
+          .reveal .theorem ol li::marker,
+          .reveal .lemma ol li::marker,
+          .reveal .proposition ol li::marker { color: #0C8894; font-weight: 600; }
+          .reveal .definition ol li::marker { color: #7B2D8E; font-weight: 600; }
+          .reveal .assumption ol li::marker { color: #EB811B; font-weight: 600; }
+
+          /* Reference list: shrink to fit one slide */
+          .reveal #refs { font-size: 0.66em; line-height: 1.22; }
+          .reveal #refs .csl-entry { margin-bottom: 0.40em; }
+
+          /* Hide the slide-number footer on uncounted (back-matter) slides,
+             so they don't print a meaningless "0/25". */
+          .reveal:has(section.present[data-visibility="uncounted"]) .slide-number {
+            display: none;
+          }
+          </style>
+author:
+  - name: Fangzhou Yu
+    email: fangzhou.yu@sydney.edu.au
+    affiliations: University of Sydney
+date: "June 13, 2026"
+bibliography: references.bib
+embed-resources: true
+---
+
+## Bridging ATE and CATE
+
+- **Average Treatment Effect** (**ATE**) — the empirical workhorse
+    - easy to estimate, classical parametric inference
+    - yet this scalar measure masks effect heterogeneity
+- **Conditional Average Treatment Effect** (**CATE**) reveals heterogeneity
+    - new advances in Machine Learning estimation of CATE
+    - subject to regularization bias and often wide confidence bannds
+- [Is CATE estimation worth the effort?]{.alert}
+    - researchers need guidance on when to focus on ATE or CATE
+    - hence the need for a **hypothesis test for heterogeneity**
+
+
+## Related literature {.smaller}
+
+**CATE estimation** [@abrevaya2015estimating; @athey2016recursive; @wager2018estimation; @athey2019generalized; @kunzel2019metalearners; @nie2021quasi; @kennedy2023towards]
+
+- estimate the full function $\tau_0(x) = \mathbb{E}[Y(1) - Y(0) \mid X = x]$ nonparametrically
+- [costly:]{.alert} regularization bias, wide confidence bands
+
+**Projection-based tests** [@crump2008nonparametric; @semenova2021debiased]
+
+- project $\tau_0(x)$ onto a basis; test whether the projection is flat
+- consistent for nonlinear alternatives — *if* the basis grows with $n$
+- [trade-off:]{.alert} rich basis dilutes power; sparse basis misses orthogonal heterogeneity
+
+**Distributional tests** [@ding2016randomization; @hsu2017consistent; @chung2021permutation]
+
+- compare marginals — or variances — of $Y(1)$ vs $Y(0)$
+- [not moderation by $X$:]{.alert} individual effects can vary even when $\tau_0(x)$ is constant
+
+
+## A scalar test for heterogeneity
+
+Target a single scalar — the **CATE variance**:
+
+$$\theta_0 \;=\; \mathrm{Var}\big(\tau_0(X)\big)$$
+
+- **omnibus** measure of heterogeneity:
+    - $\theta_0 = 0 \iff \tau_0(x)$ is [constant a.s.]{.teal} (homogeneous)
+    - $\theta_0 > 0 \iff$ [heterogeneity exists]{.purple}
+- $H_0: \theta_0 = 0$ &nbsp; vs. &nbsp; $H_1: \theta_0 > 0$
+- [consistent against any alternative]{.teal}
+    - $\theta_0 = 0$ is necessary *and* sufficient for constant CATE
+
+
+## {background-color="#8b8000"}
+
+::: {.nonincremental}
+1. **Framework & identification**
+2. [The impasse: degeneracy vs. orthogonality]{.muted}
+3. [The Intra-Fold Sample-Split test]{.muted}
+4. [Evidence: simulation & application]{.muted}
+:::
+
+
+## Setup and notation
+
+- Potential outcomes $Y_i(1), Y_i(0)$
+- Observe $n$ i.i.d. units $O_i = (Y_i, D_i, X_i)$
+    - outcome $Y_i = D_i Y_i(1) + (1 - D_i) Y_i(0)$; treatment $D_i \in \{0, 1\}$; covariates $X_i \in \mathbb{R}^p$
+
+**Parameters**
+
+- CATE: $\tau_0(x) = \mathbb{E}[Y_i(1) - Y_i(0) \mid X_i = x]$
+- ATE: $\tau_{\mathrm{ATE}} = \mathbb{E}[\tau_0(X_i)]$
+
+**Nuisance functions**
+
+- outcome regression: $\mu_0(d, x) = \mathbb{E}[Y_i \mid D_i = d, X_i = x]$
+- propensity score: $e_0(x) = P(D_i = 1 \mid X_i = x)$
+
+
+## Assumptions
+
+::: {.assumption}
+::: {.theorem-title}
+Assumptions 1–3
+:::
+1. **Unconfoundedness:** $D_i \perp (Y_i(1), Y_i(0)) \mid X_i$
+2. **Overlap:** $\xi \le e_0(x) \le 1 - \xi$ for some $\xi > 0$
+3. **Non-degeneracy:** $\mathbb{E}[Y_i^4] < \infty$, and the squared *pseudo-outcome* has variance bounded away from zero
+:::
+
+- **(1) + (2)** — standard identification assumptions
+- **(3)** — the [boundary condition]{.alert}
+    - keeps the CLT valid and $\widehat{SE} > 0$ even at $\theta_0 = 0$
+
+
+## Identification via the pseudo-outcome
+
+**Pseudo-outcome**
+$$
+\psi(O_i) = \mu_0(1, X_i) - \mu_0(0, X_i) + \frac{D_i(Y_i - \mu_0(1, X_i))}{e_0(X_i)} - \frac{(1 - D_i)(Y_i - \mu_0(0, X_i))}{1 - e_0(X_i)}
+$$
+
+- **Unbiased signal** of CATE: &nbsp; $\mathbb{E}[\psi \mid X] = \tau_0(X)$, so 
+$$
+\theta_0 = \mathrm{Var}\big(\tau_0(X)\big) = \mathrm{Var}\big(\mathbb{E}[\psi \mid X]\big)
+$$
+- **Law of Total Variance** splits $\mathrm{Var}(\psi)$ into
+$$
+\underbracket{\mathrm{Var}(\psi)}_{\class{purple}{V_{\mathrm{tot}}}} \;=\; \underbracket{\class{teal}{\mathrm{Var}\big(\mathbb{E}[\psi \mid X]\big)}}_{\class{teal}{\theta_0}} \;+\; \underbracket{\class{alert}{\mathbb{E}\big[\mathrm{Var}(\psi \mid X)\big]}}_{\class{alert}{V_{\mathrm{res}}}}
+\quad\Longrightarrow\quad
+\class{teal}{\theta_0} = V_{\mathrm{tot}} - \class{alert}{V_{\mathrm{res}}}
+$$
+
+## The influence function {#influence-function}
+
+$$
+\theta_0 = V_{\mathrm{tot}} - V_{\mathrm{res}}
+$$
+
+- $V_{\mathrm{tot}} = \mathbb{E}[(\psi - \tau_{\mathrm{ATE}})^2]$ &nbsp; (MSE of *reduced model*)
+- $V_{\mathrm{res}} = \mathbb{E}[(\psi - \tau_0(X))^2]$ &nbsp; (MSE of *full model*)
+
+::: {.proposition}
+::: {.theorem-title}
+Proposition 1 *(influence function for $\theta_0$)*
+:::
+Under Assumptions 1–3, the influence function for $\theta_0$ is
+$$\phi_\theta(O_i) = \big(\psi(O_i) - \tau_{\mathrm{ATE}}\big)^2 - \big(\psi(O_i) - \tau_0(X_i)\big)^2 - \theta_0.$$
+:::
+
+[Proof of Proposition 1 →](#pf-prop1){.nav-btn}
+
+## DML estimator
+
+- The influence function $\phi_\theta$ is **Neyman orthogonal**: for nuisance parameters $\eta = (\mu, e, \tau, \tau_{\mathrm{ATE}})$
+$$
+\partial_r\, \mathbb{E}\big[\phi_\theta(O;\, \theta_0,\, \eta_0 + r(\eta - \eta_0))\big]\big|_{r=0} = 0
+$$
+- Solving $\;n^{-1}\sum_i \hat\phi_\theta(O_i) = 0\;$ yields the DML estimator
+$$
+\hat\theta = \frac{1}{n}\sum_{i=1}^n \Big[\big(\hat\psi_i - \hat\tau_{\mathrm{ATE}}\big)^2 - \big(\hat\psi_i - \hat\tau(X_i)\big)^2\Big] = \hat V_{\mathrm{tot}} - \hat V_{\mathrm{res}}
+$$
+- nuisances $\hat\mu, \hat e, \hat\tau, \hat\tau_{\mathrm{ATE}}$ estimated by ML and cross-fitted
+- under $H_1$: $\sqrt{n}(\hat\theta - \theta_0) \xrightarrow{d} \mathcal{N}(0, \mathrm{Var}(\phi_\theta))$ by standard theory
+- But this asymptotic distribution [**fails** under $H_0$]{.alert}
+    
+## The problem of Null degeneracy
+
+Under $H_0$, the CATE is constant: $\tau_0(X_i) = \tau_{\mathrm{ATE}}$ a.s.
+
+- the two IF components **collapse to be identical**:
+$$
+(\psi - \tau_{\mathrm{ATE}})^2 \;\equiv\; (\psi - \tau_0(X))^2
+$$
+- on the **same sample** → empirical processes are [perfectly correlated]{.alert}
+- $\mathrm{Var}(\hat V_{\mathrm{tot}} - \hat V_{\mathrm{res}})$ [collapses to zero]{.alert}
+- known as [**Null degeneracy**]{.alert} problem
+
+
+## Williamson et al (2023)'s sample-splitting
+
+- Insight from **variable importance literature**: @williamson2023general   
+    - same degeneracy testing $R^2$-style variable importance
+    - Their idea: evaluate on **disjoint halves** → asymptotic variance [$> 0$ under $H_0$]{.teal}
+
+![](figs/williamson_basic.svg){width="60%" fig-align="center"}
+
+
+## Combine with DML cross-fit
+
+- **Algorithm 3 of @williamson2023general**: K-fold cross-fit *within* each half 
+    - valid if both $(\psi - \tau_{\mathrm{ATE}})^2$ and $(\psi - \tau_0(X))^2$ are orthogonal
+
+![](figs/naive_split_crossfit.svg){width="80%" fig-align="center"}
+
+## Why this doesn't work for CATE
+
+- **My IF *is* orthogonal:** because $\psi_\eta^2$ cancels out, leaving a term *linear* in $\psi_\eta$:
+$$
+\begin{aligned}
+\phi_\theta
+&= (\psi_\eta - \tau_{\mathrm{ATE}})^2 - (\psi_\eta - \tau_0(X))^2 - \theta_0\\
+&= \underbracket{\class{alert}{\psi_\eta^2} - \class{alert}{\psi_\eta^2}}_{\class{purple}{=\,0}} \;+\; 2\psi_\eta\big(\tau_0(X) - \tau_{\mathrm{ATE}}\big) + \tau_{\mathrm{ATE}}^2 - \tau_0(X)^2 - \theta_0
+\end{aligned}
+$$
+$$
+\partial_\eta\,\mathbb{E}[\phi_\theta]\big|_{\eta_0} =2\,\mathbb{E}\big[(\tau_0(X) - \tau_{\mathrm{ATE}})\,\underbracket{\mathbb{E}[\partial_\eta\psi\mid X]}_{\class{purple}{=\,0\ \text{(AIPW)}}} \big] = 0
+$$
+- **With cross-fitting:** the halves use different nuisances $\hat\eta^{(1)} \neq \hat\eta^{(2)}$, so $\psi_\eta^2$ does not cancel:
+$$
+\begin{aligned}
+\partial_{\eta^{(1)}}\,\mathbb{E}\big[(\psi_{\eta^{(1)}} - \tau_{\mathrm{ATE}})^2 - (\psi_{\eta^{(2)}} - \tau_0(X))^2\big]\big|_{\eta_0}
+&= 2\,\mathbb{E}\big[(\psi - \tau_{\mathrm{ATE}})\,\partial_\eta\psi\big] \\
+&= 2\,\mathbb{E}\big[\mathrm{Cov}(\psi,\, \partial_\eta\psi \mid X)\big] \;\neq\; 0
+\end{aligned}
+$$
+
+## My solution: the Intra-Fold Sample-Split
+
+- bisect *within* each fold; train $\hat\eta_k$ **once** out-of-fold; both halves use the **same** $\hat\eta_k$
+    - keeps Williamson's [disjoint halves]{.teal} → variance positive under $H_0$
+    - restores [shared nuisances]{.purple} → orthogonality preserved
+
+![](figs/ifss_schematic.svg){width="82%" fig-align="center"}
+
+## Algorithm 1 — IF-SS-CVT {.smaller}
+
+**IF-SS-CVT**: the Intra-Fold Sample-Split CATE Variance Test.
+
+**Input:** data $\{O_i\}_{i=1}^n$, folds $K \ge 2$, level $\alpha$.
+
+**1. Partition.** &nbsp; Split indices into $K$ folds; bisect each $\mathcal{I}_k$ into equal halves $\mathcal{I}_{k,\mathrm{tot}}$ and $\mathcal{I}_{k,\mathrm{res}}$.
+
+**2. For each fold $k$:** &nbsp; on $\mathcal{I}_{-k}$, train base nuisances $\hat e_k, \hat\mu_k$; then **DR-learn** $\tau_{\mathrm{ATE}}$ and $\tau$ by regressing the pseudo-outcome $\hat\psi$ on $X$:
+
+$$
+\hat\tau_{\mathrm{ATE},k} = \frac{1}{|\mathcal{I}_{-k}|}\!\!\sum_{i \in \mathcal{I}_{-k}}\!\! \hat\psi_i \;\;\text{\small(AIPW)}, \qquad \hat\tau_k = \arg\min_{f}\, \sum_{i \in \mathcal{I}_{-k}} \big(\hat\psi_i - f(X_i)\big)^2 \;\;\text{\small(DR-learner of CATE)}.
+$$
+
+Form $\hat\psi_{i,k}$ for $i \in \mathcal{I}_k$; then
+
+$$\hat V_{\mathrm{tot},k} = \frac{1}{m_k}\!\!\sum_{i \in \mathcal{I}_{k,\mathrm{tot}}}\!\! (\hat\psi_{i,k} - \hat\tau_{\mathrm{ATE},k})^2, \qquad \hat V_{\mathrm{res},k} = \frac{1}{m_k}\!\!\sum_{i \in \mathcal{I}_{k,\mathrm{res}}}\!\! (\hat\psi_{i,k} - \hat\tau_k(X_i))^2$$
+
+**3. Aggregate.** &nbsp; $\hat\theta_{\mathrm{split}} = \frac{1}{K}\sum_k (\hat V_{\mathrm{tot},k} - \hat V_{\mathrm{res},k})$, with $\widehat{SE}$ from the within-half variances.
+
+**Reject** $H_0$ if &nbsp; $Z_\theta = \hat\theta_{\mathrm{split}} / \widehat{SE} > z_{1-\alpha}$.
+
+
+## Theorem 1 {#theorem1}
+
+::: {.assumption}
+::: {.theorem-title}
+Assumption 4 *(standard DML rates)*
+:::
+- $\|\hat e_k - e_0\|, \|\hat\mu_k - \mu_0\|, \|\hat\tau_k - \tau_0\| = o_P(n^{-1/4})$
+- $|\hat\tau_{\mathrm{ATE},k} - \tau_{\mathrm{ATE}}| = O_P(n^{-1/2})$
+:::
+
+::: {.theorem}
+::: {.theorem-title}
+Theorem 1 *(asymptotic validity of IF-SS-CVT)*
+:::
+Under Assumptions 1–4, with fixed $K \ge 2$, as $n \to \infty$ — under **both** $H_0$ and $H_1$ —
+$$\frac{\hat\theta_{\mathrm{split}} - \theta_0}{\widehat{SE}} \;\xrightarrow{d}\; \mathcal{N}(0, 1).$$
+Hence **exact size**, $\lim_n P(Z_\theta > z_{1-\alpha} \mid H_0) = \alpha$, and **consistency**, $\lim_n P(Z_\theta > z_{1-\alpha} \mid H_1) = 1$.
+:::
+
+
+
+## Proof: Step 1 — restoring orthogonality {.smaller}
+
+**Lemma A.1.** &nbsp; The plug-in bias $B_k = P_0[\hat\phi_{\theta,k} \mid \mathcal{I}_{-k}] - \theta_0 = o_P(n^{-1/2})$.
+
+Consider the identity $(c-x)^2 - (c-y)^2 = 2c(y-x) + x^2 - y^2$, with $c = \hat\psi_k,\ x = \hat\tau_{\mathrm{ATE},k},\ y = \hat\tau_k$,
+$$
+(\hat\psi_k - \hat\tau_{\mathrm{ATE},k})^2 - (\hat\psi_k - \hat\tau_k)^2
+= \underbracket{\class{alert}{\hat\psi_k^2} - \class{alert}{\hat\psi_k^2}}_{\class{purple}{\text{cancelled}}}
++\; 2\hat\psi_k(\hat\tau_k - \hat\tau_{\mathrm{ATE},k}) + \hat\tau_{\mathrm{ATE},k}^2 - \hat\tau_k^2.
+$$
+
+- Let $\Delta\psi = \hat\psi_k - \psi_0, \Delta\tau = \hat\tau_k - \tau_0, \Delta a = \hat\tau_{\mathrm{ATE},k} - \tau_{\mathrm{ATE}}$
+- the plug-in bias collects only *products* of the nuisance errors $(\Delta\psi, \Delta\tau, \Delta a)$:
+$$
+\begin{aligned}
+B_k &= P_0[\hat\phi_{\theta,k} \mid \mathcal{I}_{-k}] - \theta_0 \\&= 2P_0[\Delta\psi\,(\tau_0 - \tau_{\mathrm{ATE}})] + 2P_0[\Delta\psi\,(\Delta\tau - \Delta a)] + \Delta a^2 - P_0[\Delta\tau^2]
+\end{aligned}
+$$
+- each is $o_P(n^{-1/2})$ by **Cauchy–Schwarz** $\times$ the $o_P(n^{-1/4})$ rates (Assumption 4)
+
+
+## Proof: Step 2 — resolving degeneracy {.smaller}
+
+**Lemma A.2.** &nbsp; With $B_k = o_P(n^{-1/2})$ from Step 1, linearize the estimator into two empirical processes:
+$$
+\sqrt{n}(\hat\theta_{\mathrm{split}} - \theta_0) = \frac{\sqrt{n}}{K}\sum_{k=1}^K\big(\mathbb{P}_{n,k,\mathrm{tot}}[\phi_{\mathrm{tot}}] - \mathbb{P}_{n,k,\mathrm{res}}[\phi_{\mathrm{res}}]\big) + o_P(1).
+$$
+
+**Lemma A.3.** &nbsp; The halves are disjoint, $\mathcal{I}_{k,\mathrm{tot}} \cap \mathcal{I}_{k,\mathrm{res}} = \emptyset$, so the processes evaluates **independent** observations:
+$$
+\mathrm{Var}\big(\mathbb{P}_{\mathrm{tot}}[\phi_{\mathrm{tot}}] - \mathbb{P}_{\mathrm{res}}[\phi_{\mathrm{res}}]\big)
+= \underbracket{2\sigma_{\mathrm{tot}}^2}_{\class{teal}{\text{half 1}}} + \underbracket{2\sigma_{\mathrm{res}}^2}_{\class{alert}{\text{half 2}}} - 2\underbracket{\mathrm{Cov}}_{\class{purple}{=\,0\ (\text{disjoint})}}.
+$$
+
+- under $H_0$
+$$
+\sqrt{n}(\hat\theta_{\mathrm{split}} - \theta_0) \xrightarrow{d} \mathcal{N}\big(0,\, 2\sigma_{\mathrm{tot}}^2 + 2\sigma_{\mathrm{res}}^2\big) \;\xrightarrow{H_0}\; \mathcal{N}\big(0,\, \class{teal}{4\sigma_{\mathrm{tot}}^2 > 0}\big)
+$$
+
+
+## Proof: limit distribution & power
+
+With $n\,\widehat{SE}^2 \xrightarrow{p} 2\sigma_{\mathrm{tot}}^2 + 2\sigma_{\mathrm{res}}^2 > 0$, Slutsky's theorem gives
+$$
+Z_\theta = \frac{\hat\theta_{\mathrm{split}} - \theta_0}{\widehat{SE}} \;\xrightarrow{d}\; \mathcal{N}(0,1).
+$$
+
+::: {.columns}
+::: {.column width="48%"}
+**Size** — under $H_0$, $\theta_0 = 0$:
+$$
+Z_\theta = \frac{\hat\theta_{\mathrm{split}}}{\widehat{SE}} \xrightarrow{d} \mathcal{N}(0,1)
+$$
+$\Rightarrow$ [exact level $\alpha$]{.teal}
+:::
+::: {.column width="52%"}
+**Power** — under $H_1$, $\theta_0 > 0$:
+$$
+Z_\theta = \underbracket{\frac{\hat\theta_{\mathrm{split}} - \theta_0}{\widehat{SE}}}_{\to\,\mathcal{N}(0,1)} + \underbracket{\frac{\theta_0}{\widehat{SE}}}_{\class{purple}{\asymp\,\sqrt{n}\,\theta_0 \to \infty}}
+$$
+$\Rightarrow$ [power $\to 1$]{.teal}
+:::
+:::
+
+
+## {background-color="#8b8000"}
+
+::: {.nonincremental}
+1. [Framework & identification]{.muted}
+2. [The impasse: degeneracy vs. orthogonality]{.muted}
+3. [The Intra-Fold Sample-Split test]{.muted}
+4. **Evidence: simulation & application**
+:::
+
+
+## Simulation design {.smaller}
+
+$Y_i = \mu_0(X_i) + D_i\,\tau(X_i) + \varepsilon_i$, &nbsp; $X_i \sim \mathcal{N}(0, I_{50})$ &nbsp; (sparse, $p = 50$). Four CATE shapes:
+
+::: {.columns}
+::: {.column width="54%"}
+- **Constant** (null): $\tau(x) = 1$
+- **Linear:** $\tau(x) = 2x_1 + x_2$
+- **Kinked:** $\tau(x) = 4\max(x_1,0) + 2\max(x_2,0)$
+- **Nonlinear:** $\tau(x) = 3(e^{x_1/2} + e^{x_2/2} - 2e^{1/8})$
+
+- linear & nonlinear: [zero ATE]{.alert} by construction
+- benchmarks: **CHIM** [@crump2008nonparametric], **SC** [@semenova2021debiased], **Naive DML** (cross-fit, no intra-fold split)
+- $n \in \{250, 500, 1000, 2000\}$, 1,000 reps
+:::
+::: {.column width="46%"}
+![](figs/sim_vis.png){width="100%" fig-align="center"}
+:::
+:::
+
+
+## Simulation results {.smaller}
+
+Rejection rates (%) at $\alpha = 0.05$, 1,000 replications.
+
+| Model | $n$ | CHIM | SC | Naive DML | IF-SS Lasso | IF-SS XGB |
+|:--|--:|--:|--:|--:|--:|--:|
+| **homo (size)** | 250 | [98.8]{.alert} | [20.2]{.alert} | [0.7]{.alert} | [**4.0**]{.teal} | [**3.8**]{.teal} |
+| | 500 | [67.3]{.alert} | [36.3]{.alert} | [0.7]{.alert} | [**4.2**]{.teal} | [**4.9**]{.teal} |
+| | 1000 | [30.6]{.alert} | [44.1]{.alert} | [0.6]{.alert} | [**4.5**]{.teal} | [**5.6**]{.teal} |
+| | 2000 | [17.6]{.alert} | [13.9]{.alert} | [0.6]{.alert} | [**4.8**]{.teal} | [**5.0**]{.teal} |
+| linear | 250 | 100 | 100 | 100 | 95.2 | 42.1 |
+| | 500 | 100 | 100 | 100 | 99.9 | 89.7 |
+| | 1000 | 100 | 100 | 100 | 100 | 100 |
+| | 2000 | 100 | 100 | 100 | 100 | 100 |
+| kinked | 250 | 100 | 100 | 100 | 56.2 | 50.4 |
+| | 500 | 100 | 100 | 100 | 87.9 | 94.6 |
+| | 1000 | 100 | 100 | 100 | 99.5 | 100 |
+| | 2000 | 100 | 100 | 100 | 100 | 100 |
+| nonlinear | 250 | 100 | 100 | 100 | 71.3 | 33.9 |
+| | 500 | 100 | 100 | 100 | 96.0 | 77.5 |
+| | 1000 | 100 | 100 | 100 | 99.8 | 97.5 |
+| | 2000 | 100 | 100 | 100 | 100 | 100 |
+
+
+## Application — NSW job training
+
+**NSW-CPS** data [@lalonde1986evaluating]: 185 treated (experiment) + 15,992 CPS controls.
+
+- outcome: 1978 earnings &nbsp;·&nbsp; treatment: job-training participation
+- covariates [@angrist2009mostly]: age, age$^2$, education, race, marital status, HS degree, 1974–75 earnings
+- test $H_0$: training effect constant across all covariates
+
+| Test | Statistic | $p$-value |
+|:--|:--|:--|
+| CHIM | Wald $= 9.42$ | $0.40$ |
+| SC | Wald $= 35.81$ | $< 0.01$ |
+| IF-SS-CVT (Lasso) | $Z = 9.45$ | $< 0.01$ |
+| IF-SS-CVT (XGBoost) | $Z = 10.78$ | $< 0.01$ |
+
+## Conclusion
+
+- testing for heterogeneity → inference on $\theta_0 = \mathrm{Var}(\tau_0(X))$
+- at the boundary, [degeneracy]{.alert} vs. [broken Neyman orthogonality]{.alert}
+- the **Intra-Fold Sample-Split** resolves both:
+    - *disjoint halves* → [asymptotic variance $> 0$ under $H_0$]{.teal}
+    - *shared out-of-fold nuisances* → [non-orthogonal biases cancel]{.teal}
+- good performance on **size control** in simulation
+- generalizes @williamson2023general to **pseudo-outcome**
+
+
+## Thank you {background-color="#8b8000" data-visibility="uncounted"}
+
+[fangzhou.yu\@sydney.edu.au]{.teal}
+
+
+## Appendix {background-color="#8b8000" data-visibility="uncounted"}
+
+::: {.nonincremental}
+- Proof of Proposition 1
+- References
+:::
+
+
+## Proof of Proposition 1 {#pf-prop1 .smaller data-visibility="uncounted"}
+
+Write $\theta(P) = V_{\mathrm{tot}}(P) - V_{\mathrm{res}}(P)$ and differentiate along a submodel $\{P_t\}$ with score $S(O)$.
+
+**Total variance.** The derivative through the centering $\tau_{\mathrm{ATE}}(P_t)$ vanishes, since $\mathbb{E}_{P_0}[\psi - \tau_{\mathrm{ATE}}] = 0$. Hence
+$$\tfrac{d}{dt} V_{\mathrm{tot}}(P_t)\big|_0 = \mathbb{E}_{P_0}\big[(\psi - \tau_{\mathrm{ATE}})^2 S\big] + 2\,\mathbb{E}_{P_0}\big[(\psi - \tau_{\mathrm{ATE}})\,\partial_t \psi_{P_t}\big].$$
+
+**Residual variance.** The derivative through $\tau_{P_t}(X)$ vanishes by the projection property; an analogous expression holds.
+
+**The difference.** The joint nuisance variation reduces to
+$$\Delta_{\mathrm{nuisance}} = 2\,\mathbb{E}_{P_0}\Big[(\tau_0(X) - \tau_{\mathrm{ATE}})\;\mathbb{E}_{P_0}\big[\partial_t \psi_{P_t} \mid X\big]\Big].$$
+The doubly robust pseudo-outcome satisfies $\mathbb{E}_{P_0}[\partial_t \psi_{P_t} \mid X] = 0$, so $\Delta_{\mathrm{nuisance}} = 0$. Only the measure variation survives, giving
+$$\phi_\theta(O) = (\psi - \tau_{\mathrm{ATE}})^2 - (\psi - \tau_0(X))^2 - \theta_0. \qquad \square$$
+
+[← back to Proposition 1](#influence-function){.back-btn}
+
+
+## References {.smaller data-visibility="uncounted"}
+
+::: {#refs}
+:::

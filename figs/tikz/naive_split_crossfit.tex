@@ -1,0 +1,109 @@
+\input{_preamble}
+
+% Naive split + cross-fit (= Williamson Algorithm 3).
+% Top bar splits the sample into I_1 | I_2.
+% Within each half independently we run K-fold cross-fitting -> two different
+% nuisance estimates eta_hat^(I_1) != eta_hat^(I_2).
+% Punchline: different nuisances on the two halves => squared-pseudo-outcome
+% bias g(X) does not cancel.
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+
+  % ---------- top bar ----------
+  \pgfmathsetmacro{\barL}{1.2}
+  \pgfmathsetmacro{\barR}{14.8}
+  \pgfmathsetmacro{\barBot}{6.7}
+  \pgfmathsetmacro{\barTop}{7.3}
+  \pgfmathsetmacro{\barMid}{0.5*(\barL+\barR)}
+  \pgfmathsetmacro{\barYmid}{0.5*(\barBot+\barTop)}
+  \pgfmathsetmacro{\cI}{0.5*(\barL+\barMid)}
+  \pgfmathsetmacro{\cII}{0.5*(\barMid+\barR)}
+
+  \fill[Teal]   (\barL,\barBot)   rectangle (\barMid,\barTop);
+  \fill[Orange] (\barMid,\barBot) rectangle (\barR,\barTop);
+  \draw[Ink, line width=0.5pt, line join=round]
+    (\barL,\barBot) rectangle (\barR,\barTop);
+  \draw[white, line width=1.2pt] (\barMid,\barBot) -- (\barMid,\barTop);
+
+  \node[white, font=\small\bfseries] at (\cI,  \barYmid) {$I_1\;(n/2)$};
+  \node[white, font=\small\bfseries] at (\cII, \barYmid) {$I_2\;(n/2)$};
+
+  % ---------- two K-fold grids ----------
+  % K = 5; each grid has K columns and K rows (each row = one fold being eval).
+  % Diagonal cell = eval; off-diagonal cells = training data.
+  % All cells are *within* the corresponding half — no cell straddles I_1 / I_2.
+  \def\K{5}
+  \pgfmathsetmacro{\cellH}{0.42}                % cell height
+  \pgfmathsetmacro{\gridW}{6.0}                 % each grid is ~6cm wide
+  \pgfmathsetmacro{\cellW}{\gridW/\K}
+  \pgfmathsetmacro{\gridLtopY}{6.0}             % top edge of grids
+  \pgfmathsetmacro{\gridBotY}{\gridLtopY - \K*\cellH}
+
+  % Left grid (within I_1): x ranges over [\barL, \barL+gridW]
+  \pgfmathsetmacro{\GLx}{\barL}
+  % Right grid (within I_2): x ranges over [\barR-gridW, \barR]
+  \pgfmathsetmacro{\GRx}{\barR-\gridW}
+
+  % --- left grid (teal eval cells) ---
+  \foreach \r in {1,...,\K} {
+    \pgfmathsetmacro{\cellTop}{\gridLtopY - (\r-1)*\cellH}
+    \pgfmathsetmacro{\cellBot}{\cellTop - \cellH}
+    \foreach \c in {1,...,\K} {
+      \pgfmathsetmacro{\cellXL}{\GLx + (\c-1)*\cellW}
+      \pgfmathsetmacro{\cellXR}{\cellXL + \cellW}
+      \ifnum\r=\c
+        \draw[evalT] (\cellXL,\cellBot) rectangle (\cellXR,\cellTop);
+      \else
+        \draw[train] (\cellXL,\cellBot) rectangle (\cellXR,\cellTop);
+      \fi
+    }
+    % row label on the left
+    \node[rowlab] at (\GLx-0.10, {\cellTop - 0.5*\cellH}) {$k{=}\r$};
+  }
+
+  % --- right grid (orange eval cells) ---
+  \foreach \r in {1,...,\K} {
+    \pgfmathsetmacro{\cellTop}{\gridLtopY - (\r-1)*\cellH}
+    \pgfmathsetmacro{\cellBot}{\cellTop - \cellH}
+    \foreach \c in {1,...,\K} {
+      \pgfmathsetmacro{\cellXL}{\GRx + (\c-1)*\cellW}
+      \pgfmathsetmacro{\cellXR}{\cellXL + \cellW}
+      \ifnum\r=\c
+        \draw[evalO] (\cellXL,\cellBot) rectangle (\cellXR,\cellTop);
+      \else
+        \draw[train] (\cellXL,\cellBot) rectangle (\cellXR,\cellTop);
+      \fi
+    }
+    \node[rowlab] at (\GRx-0.10, {\cellTop - 0.5*\cellH}) {$k{=}\r$};
+  }
+
+  % --- grid captions (under each grid, above the eta boxes) ---
+  \pgfmathsetmacro{\gridCenL}{\GLx + 0.5*\gridW}
+  \pgfmathsetmacro{\gridCenR}{\GRx + 0.5*\gridW}
+  \pgfmathsetmacro{\captionY}{\gridBotY - 0.32}
+  \node[Ink, font=\footnotesize]    at (\gridCenL, \captionY)
+    {$K$-fold cross-fit within $I_1$};
+  \node[Ink, font=\footnotesize]    at (\gridCenR, \captionY)
+    {$K$-fold cross-fit within $I_2$};
+
+  % ---------- eta boxes ----------
+  \pgfmathsetmacro{\Etay}{2.6}
+  \node[nubox, minimum width=2.8cm, minimum height=0.9cm, font=\small] (EtaL)
+    at (\gridCenL, \Etay) {$\widehat\eta^{(I_1)}$};
+  \node[nubox, minimum width=2.8cm, minimum height=0.9cm, font=\small] (EtaR)
+    at (\gridCenR, \Etay) {$\widehat\eta^{(I_2)}$};
+
+  % grid -> eta arrows
+  \draw[arrp] (\gridCenL, \gridBotY-0.50) -- (EtaL.north);
+  \draw[arrp] (\gridCenR, \gridBotY-0.50) -- (EtaR.north);
+
+  % "trains" labels
+  \node[PurpleDk, font=\scriptsize, anchor=west] at (\gridCenL+0.05, {(\gridBotY-0.50+\Etay+0.45)/2}) {trains};
+  \node[PurpleDk, font=\scriptsize, anchor=west] at (\gridCenR+0.05, {(\gridBotY-0.50+\Etay+0.45)/2}) {trains};
+
+  % ---------- inequality callout (big red ≠ between the two boxes) ----------
+  \node[Alert, font=\Huge\bfseries] at (\barMid, \Etay) {$\neq$};
+
+\end{tikzpicture}
+\end{document}

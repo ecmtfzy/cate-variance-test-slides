@@ -1,0 +1,136 @@
+\input{_preamble}
+
+% Intra-Fold Sample-Split (IF-SS) schematic.
+% Left panel  : full-sample K-fold grid; diagonal eval cell is BISECTED
+%               into a teal half (I_{k,tot}) and an orange half (I_{k,res}).
+% Right panel : zoom on one fold k -- the K-1 grey out-of-fold cells train
+%               eta_hat_k (purple), which then scores BOTH halves of the
+%               eval cell, yielding V_tot,k, V_res,k, and theta_hat_k.
+%
+% Punchlines: SAME eta_hat_k on both halves -> non-orthogonal bias cancels;
+%             halves are DISJOINT -> asymptotic variance > 0 under H_0.
+
+\begin{document}
+\begin{tikzpicture}[font=\sffamily]
+
+  % ============================================================
+  % LEFT PANEL -- K-fold grid (full sample)
+  % ============================================================
+  \def\K{5}
+  \pgfmathsetmacro{\GLx}{0.6}                   % left edge of grid
+  \pgfmathsetmacro{\GLtopY}{7.0}                % top edge of grid
+  \pgfmathsetmacro{\cellW}{0.95}                % cell width (square-ish)
+  \pgfmathsetmacro{\cellH}{0.78}                % cell height
+  \pgfmathsetmacro{\GLbotY}{\GLtopY - \K*\cellH}
+  \pgfmathsetmacro{\GLrightX}{\GLx + \K*\cellW}
+
+  \foreach \r in {1,...,\K} {
+    \pgfmathsetmacro{\cTop}{\GLtopY - (\r-1)*\cellH}
+    \pgfmathsetmacro{\cBot}{\cTop - \cellH}
+    \foreach \c in {1,...,\K} {
+      \pgfmathsetmacro{\cxL}{\GLx + (\c-1)*\cellW}
+      \pgfmathsetmacro{\cxR}{\cxL + \cellW}
+      \pgfmathsetmacro{\cxM}{\cxL + 0.5*\cellW}
+      \ifnum\r=\c
+        % eval cell -- bisect into teal | orange
+        \fill[Teal]   (\cxL,\cBot) rectangle (\cxM,\cTop);
+        \fill[Orange] (\cxM,\cBot) rectangle (\cxR,\cTop);
+        \draw[Ink, line width=0.6pt, line join=round]
+          (\cxL,\cBot) rectangle (\cxR,\cTop);
+        \draw[white, line width=1.0pt] (\cxM,\cBot) -- (\cxM,\cTop);
+      \else
+        \draw[train] (\cxL,\cBot) rectangle (\cxR,\cTop);
+      \fi
+    }
+    \node[rowlab] at (\GLx-0.10, {\cTop - 0.5*\cellH}) {$k{=}\r$};
+  }
+
+  % left-panel caption
+  \pgfmathsetmacro{\GLcx}{\GLx + 0.5*\K*\cellW}
+  \node[Ink, font=\small\bfseries] at (\GLcx, \GLtopY+0.42) {$K$-fold cross-fitting};
+  \node[GreyTxt, font=\itshape\footnotesize] at (\GLcx, \GLbotY-0.28)
+    {evaluation cell bisected:\,\textcolor{TealDk}{$I_{k,\mathrm{tot}}$}\;\,$|$\;\,\textcolor{OrangeDk}{$I_{k,\mathrm{res}}$}};
+
+  % ============================================================
+  % RIGHT PANEL -- single-fold zoom
+  % ============================================================
+  \pgfmathsetmacro{\RPcx}{12.5}                 % horizontal centre of right panel
+  \pgfmathsetmacro{\RPw}{6.6}                   % panel width
+  \pgfmathsetmacro{\RPxL}{\RPcx - 0.5*\RPw}
+  \pgfmathsetmacro{\RPxR}{\RPcx + 0.5*\RPw}
+
+  % --- out-of-fold data box (grey) ---
+  \node[draw=GreyB, fill=GreyF, line width=0.55pt, rounded corners=2pt,
+        minimum width=4.4cm, minimum height=0.75cm, font=\small, text=Ink]
+    (OOF) at (\RPcx, 6.55) {out-of-fold data $\mathcal{I}_{-k}$};
+
+  % --- eta box (purple) ---
+  \node[nubox, minimum width=2.6cm, minimum height=0.85cm, font=\large] (Eta)
+    at (\RPcx, 5.20) {$\widehat\eta_k$};
+
+  % OOF -> eta
+  \draw[arrp] (OOF.south) -- (Eta.north);
+  \node[PurpleDk, font=\scriptsize, anchor=west] at (\RPcx+0.18, 5.92) {trains};
+
+  % --- bisected eval cell (the small split rectangle, mid-right) ---
+  \pgfmathsetmacro{\Ecy}{3.85}
+  \pgfmathsetmacro{\EcyT}{4.20}
+  \pgfmathsetmacro{\EcyB}{3.50}
+  \pgfmathsetmacro{\EctotxL}{\RPcx-2.10}
+  \pgfmathsetmacro{\EctotxR}{\RPcx-0.10}
+  \pgfmathsetmacro{\EcresxL}{\RPcx+0.10}
+  \pgfmathsetmacro{\EcresxR}{\RPcx+2.10}
+
+  \fill[Teal]   (\EctotxL,\EcyB) rectangle (\EctotxR,\EcyT);
+  \draw[Ink, line width=0.55pt] (\EctotxL,\EcyB) rectangle (\EctotxR,\EcyT);
+  \coordinate (CTot) at ({0.5*(\EctotxL+\EctotxR)}, \Ecy);
+  \coordinate (CTotTop) at ({0.5*(\EctotxL+\EctotxR)}, \EcyT);
+  \coordinate (CTotBot) at ({0.5*(\EctotxL+\EctotxR)}, \EcyB);
+  \node[white, font=\small\bfseries] at (CTot) {$\mathcal{I}_{k,\mathrm{tot}}$};
+
+  \fill[Orange] (\EcresxL,\EcyB) rectangle (\EcresxR,\EcyT);
+  \draw[Ink, line width=0.55pt] (\EcresxL,\EcyB) rectangle (\EcresxR,\EcyT);
+  \coordinate (CRes) at ({0.5*(\EcresxL+\EcresxR)}, \Ecy);
+  \coordinate (CResTop) at ({0.5*(\EcresxL+\EcresxR)}, \EcyT);
+  \coordinate (CResBot) at ({0.5*(\EcresxL+\EcresxR)}, \EcyB);
+  \node[white, font=\small\bfseries] at (CRes) {$\mathcal{I}_{k,\mathrm{res}}$};
+
+  % eta -> each half (purple arrows, both scoring the same eta_k)
+  \draw[arrp] (Eta.south) to[out=-130, in=70] (CTotTop);
+  \draw[arrp] (Eta.south) to[out=-50,  in=110] (CResTop);
+
+  % small "scores" labels
+  \node[PurpleDk, font=\scriptsize] at (\RPcx-1.05, 4.60) {scores};
+  \node[PurpleDk, font=\scriptsize] at (\RPcx+1.05, 4.60) {scores};
+
+  % --- V boxes below each half ---
+  \node[vtot, minimum width=2.4cm, minimum height=0.75cm, font=\small] (Vtotk)
+    at (CTot |- 0,2.80) {$\widehat V_{\mathrm{tot},k}$};
+  \node[vres, minimum width=2.4cm, minimum height=0.75cm, font=\small] (Vresk)
+    at (CRes |- 0,2.80) {$\widehat V_{\mathrm{res},k}$};
+
+  \draw[arr, Teal,   line width=0.75pt] (CTotBot) -- (Vtotk.north);
+  \draw[arr, Orange, line width=0.75pt] (CResBot) -- (Vresk.north);
+
+  % --- theta_k box ---
+  \node[thbox, minimum width=5.4cm, minimum height=0.75cm, font=\small] (Thk)
+    at (\RPcx, 1.80) {$\widehat\theta_k \;=\; \widehat V_{\mathrm{tot},k} - \widehat V_{\mathrm{res},k}$};
+
+  \draw[arr] (Vtotk.south) -- (Thk.north -| Vtotk.south);
+  \draw[arr] (Vresk.south) -- (Thk.north -| Vresk.south);
+
+  % right-panel caption
+  \node[Ink, font=\small\bfseries] at (\RPcx, \GLtopY+0.42) {Inside fold $k$};
+
+  % ============================================================
+  % Connector: from left grid row to right panel
+  % ============================================================
+  % dashed connector from one fold's right edge to the right-panel "expand"
+  \pgfmathsetmacro{\rrow}{3}
+  \pgfmathsetmacro{\connY}{\GLtopY - (\rrow-0.5)*\cellH}
+  \draw[dashed, GreyB, line width=0.5pt, line cap=round,
+        -{Stealth[length=2mm, width=1.6mm]}]
+    (\GLrightX+0.10, \connY) -- (OOF.west);
+
+\end{tikzpicture}
+\end{document}
