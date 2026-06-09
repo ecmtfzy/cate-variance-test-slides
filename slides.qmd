@@ -183,7 +183,7 @@ embed-resources: true
     - yet this scalar measure masks effect heterogeneity
 - **Conditional Average Treatment Effect** (**CATE**) reveals heterogeneity
     - new advances in Machine Learning estimation of CATE
-    - subject to regularization bias and often wide confidence bannds
+    - subject to regularization bias and often wide confidence bands
 - [Is CATE estimation worth the effort?]{.alert}
     - researchers need guidance on when to focus on ATE or CATE
     - hence the need for a **hypothesis test for heterogeneity**
