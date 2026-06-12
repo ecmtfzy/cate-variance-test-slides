@@ -222,16 +222,6 @@ $$\theta_0 \;=\; \mathrm{Var}\big(\tau_0(X)\big)$$
     - $\theta_0 = 0$ is necessary *and* sufficient for constant CATE
 
 
-## {background-color="#8b8000"}
-
-::: {.nonincremental}
-1. **Framework & identification**
-2. [The impasse: degeneracy vs. orthogonality]{.muted}
-3. [The Intra-Fold Sample-Split test]{.muted}
-4. [Evidence: simulation & application]{.muted}
-:::
-
-
 ## Setup and notation
 
 - Potential outcomes $Y_i(1), Y_i(0)$
@@ -481,16 +471,6 @@ Z_\theta = \underbracket{\frac{\hat\theta_{\mathrm{split}} - \theta_0}{\widehat{
 $$
 $\Rightarrow$ [power $\to 1$]{.teal}
 :::
-:::
-
-
-## {background-color="#8b8000"}
-
-::: {.nonincremental}
-1. [Framework & identification]{.muted}
-2. [The impasse: degeneracy vs. orthogonality]{.muted}
-3. [The Intra-Fold Sample-Split test]{.muted}
-4. **Evidence: simulation & application**
 :::
 
 
